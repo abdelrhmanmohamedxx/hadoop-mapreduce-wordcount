@@ -16,7 +16,7 @@ A classic **word count** job written with the Apache Hadoop MapReduce Java API, 
 - [Run on a Dockerized Hadoop Cluster](#run-on-a-dockerized-hadoop-cluster)
 - [Sample Input and Output](#sample-input-and-output)
 - [Testing](#testing)
-- [Original Execution Screenshots](#original-execution-screenshots)
+- [Original Execution & Results](#original-execution--results)
 - [Changes From the Original Coursework Version](#changes-from-the-original-coursework-version)
 - [Limitations](#limitations)
 - [Future Improvements](#future-improvements)
@@ -220,16 +220,52 @@ The unit tests drive the Mapper and Reducer through Hadoop's own `WrappedMapper`
 - JDK 8 and JDK 11 (Temurin): `Tests run: 18, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`; `target/wordcount.jar` is 5.3 KB and contains only the three `WordCount` classes.
 - Dockerized cluster: the job ran on YARN and completed successfully (1 map task). Counters: 90 map output records, 68 combine output records, 68 reduce output records, `Bytes Written=593`. The output retrieved from HDFS was identical to `sample-output/part-r-00000`.
 
-## Original Execution Screenshots
+## Original Execution & Results
 
-These screenshots are from the original coursework run on a Docker-based Hadoop 3.2.1 cluster on a single Windows machine: copying the files into the `namenode` container, uploading `data2.txt` to HDFS, running `hadoop jar ... WordCount /input/data2.txt /output`, and reading `/output/part-r-00000`. That run reported `Bytes Written=593`, the same size as `sample-output/part-r-00000`.
+Screenshots from the original coursework run on a Docker-based Hadoop 3.2.1 cluster (single Windows machine, VS Code terminal). That run reported `Bytes Written=593`, the same size as [`sample-output/part-r-00000`](sample-output/part-r-00000).
 
-<!-- Screenshots (docs/screenshots/) to be added:
-| | |
+| Step | What it shows |
 |---|---|
-| ![Upload to HDFS and job submission](docs/screenshots/Screenshot_01.png) | ![Job progress on YARN](docs/screenshots/Screenshot_04.png) |
-| ![Job completed with counters](docs/screenshots/Screenshot_02.png) | ![Output read from HDFS](docs/screenshots/Screenshot_03.webp) |
--->
+| 1. Upload & submit | Input and JAR copied into the `namenode` container, `data2.txt` put into HDFS, job submitted to YARN |
+| 2. Job completed | Map and reduce reach 100% and the job completes successfully |
+| 3. Execution log | Full YARN submission log, from the ResourceManager connection to completion |
+| 4. Output in HDFS | `/output` listing (`_SUCCESS`, `part-r-00000`) and the word counts read with `hdfs dfs -cat` |
+
+<details open>
+<summary><b>1. Uploading the input to HDFS and submitting the job</b></summary>
+
+`docker cp` copies `data2.txt` and the JAR into the `namenode` container; `hdfs dfs -mkdir`, `-put`, `-ls` and `-cat` create `/input` and verify the 540-byte file; `hadoop jar ... WordCount /input/data2.txt /output` submits the job to the ResourceManager.
+
+![Uploading data2.txt to HDFS and submitting the WordCount job](docs/screenshots/Screenshot_01.png)
+
+</details>
+
+<details>
+<summary><b>2. Job progress and successful completion on YARN</b></summary>
+
+YARN accepts the application, the job runs (not in uber mode), progresses from `map 0% reduce 0%` to `map 100% reduce 100%`, and is reported as completed successfully with 54 counters.
+
+![MapReduce job progress and completion on YARN](docs/screenshots/Screenshot_02.png)
+
+</details>
+
+<details>
+<summary><b>3. Complete job submission and execution log</b></summary>
+
+The same run viewed from the HDFS check through job submission, the application tracking URL, task progress, and the start of the file system counters.
+
+![Full job submission and execution log](docs/screenshots/Screenshot_04.png)
+
+</details>
+
+<details>
+<summary><b>4. Output listed and read from HDFS</b></summary>
+
+The last counters (`Bytes Read=540`, `Bytes Written=593`), then `hdfs dfs -ls /output` showing `_SUCCESS` and `part-r-00000`, and `hdfs dfs -cat /output/part-r-00000` printing the sorted word counts (`a 5`, `and 2`, `chaos, 2`, ...).
+
+![Word count output read from HDFS](docs/screenshots/Screenshot_03.webp)
+
+</details>
 
 ## Changes From the Original Coursework Version
 
