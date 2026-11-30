@@ -215,6 +215,11 @@ The unit tests drive the Mapper and Reducer through Hadoop's own `WrappedMapper`
 1. `mvn clean verify` on JDK 8 and JDK 11 (all tests above).
 2. An end-to-end job that starts the Docker cluster from this repository, runs `scripts/run-wordcount.sh` (HDFS upload, YARN job, HDFS download) and diffs the result against `sample-output/part-r-00000`.
 
+**Verified results (first CI run, 30 Nov 2026):**
+
+- JDK 8 and JDK 11 (Temurin): `Tests run: 18, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`; `target/wordcount.jar` is 5.3 KB and contains only the three `WordCount` classes.
+- Dockerized cluster: the job ran on YARN and completed successfully (1 map task). Counters: 90 map output records, 68 combine output records, 68 reduce output records, `Bytes Written=593`. The output retrieved from HDFS was identical to `sample-output/part-r-00000`.
+
 ## Original Execution Screenshots
 
 These screenshots are from the original coursework run on a Docker-based Hadoop 3.2.1 cluster on a single Windows machine: copying the files into the `namenode` container, uploading `data2.txt` to HDFS, running `hadoop jar ... WordCount /input/data2.txt /output`, and reading `/output/part-r-00000`. That run reported `Bytes Written=593`, the same size as `sample-output/part-r-00000`.
@@ -228,7 +233,7 @@ These screenshots are from the original coursework run on a Docker-based Hadoop 
 
 ## Changes From the Original Coursework Version
 
-- **Kept unchanged:** `WordCount.java` (Mapper, Combiner, Reducer and driver), the sample input, and the whitespace tokenization.
+- **Kept unchanged:** `WordCount.java` (Mapper, Combiner, Reducer and driver), the sample input, and the whitespace tokenization. The only edit to `WordCount.java` is converting Windows (CRLF) line endings to LF.
 - **Removed:** IntelliJ files (`.idea/`, `*.iml`), machine-specific library paths, compiled classes in `out/`, and two copies of a 54.5 MB "fat" JAR that bundled Hadoop's own libraries.
 - **Added:** Maven build, unit and integration tests, Docker cluster definition, run script, CI, and this README.
 - **Hadoop version:** kept at **3.2.1**, the same as the original project and the cluster images. No upgrade was needed: the dependency is `provided` (only used to compile and test), and the JAR is built for Java 8 so it runs on the Java 8 based 3.2.1 images.
