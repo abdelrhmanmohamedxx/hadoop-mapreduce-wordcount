@@ -1,0 +1,20 @@
+# Build output
+target/
+out/
+*.class
+*.jar
+
+# Job output retrieved from HDFS
+results/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
